@@ -1,5 +1,6 @@
 package com.ferbo.sgp.api.controller;
 
+import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.ferbo.sgp.api.dto.EmpleadoDTO;
+import com.ferbo.sgp.api.dto.EmpleadoDetalleDTO;
 import com.ferbo.sgp.api.service.EmpleadoSrv;
 import com.ferbo.sgp.api.tool.ErrorResponseBuilder;
 
@@ -24,13 +26,32 @@ public class EmpleadoController
     @Autowired
     private EmpleadoSrv empleadoSrv;
     
-    @GetMapping(value = "/empleado/{numero}", produces = "application/json")
-    public ResponseEntity<?> obtenerEmpleadoPorNumero(@PathVariable String numero) 
+    @GetMapping(value = "/empleados", produces = "application/json")
+    public ResponseEntity<?> obtenerEmpleados() //EmpleadoIncDTO -> EmpleadoDTO
     {
-        EmpleadoDTO empleadoDTO = null;
+        List<EmpleadoDTO> empleadosDTO = null;
+        
+        try {
+            log.info("Inicio proceso para obtener todos los empleados.");
+            empleadosDTO = empleadoSrv.obtenerEmpleadosDTO();
+            log.info("Finaliza proceso para obtener todos los empleados.");
+        } catch (RuntimeException rtEx) {
+            log.warn("Problema al obtener los empleados.", rtEx);
+            return ErrorResponseBuilder.construirErrorMovil(HttpStatus.NOT_FOUND, TIPO_ERROR_EMPLEADO, rtEx);
+        } catch (Exception ex) {
+            log.error("Problema desconocido al obtener los empleados.", ex);
+            return ErrorResponseBuilder.construirErrorMovil(HttpStatus.INTERNAL_SERVER_ERROR, TIPO_ERROR_EMPLEADO, ex);
+        }
+        return ResponseEntity.ok(empleadosDTO);
+    }
+    
+    @GetMapping(value = "/empleados/{numero}", produces = "application/json")
+    public ResponseEntity<?> obtenerEmpleadoPorNumero(@PathVariable String numero)
+    {
+        EmpleadoDetalleDTO empleadoDetalleDTO = null;
         try {
             log.info("Inicio proceso para obtener al empleado en base a los parametros dados.");
-            empleadoDTO = empleadoSrv.buscarPorNumero(numero);
+            empleadoDetalleDTO = empleadoSrv.obtenerEmpleadoDetalleDTO(numero);
             log.info("Finaliza proceso para obtener al empleado en base a los parametros dados.");
         } catch (RuntimeException ex) {
             log.warn("Problema al obtener al empleado en base a los parametros dados. {}", ex);
@@ -39,7 +60,7 @@ public class EmpleadoController
             log.error("Problema desconocido al obtener al empleado. {}", ex);
             return ErrorResponseBuilder.construirErrorMovil(HttpStatus.INTERNAL_SERVER_ERROR, TIPO_ERROR_EMPLEADO, ex);
         }
-        return ResponseEntity.ok(empleadoDTO);
+        return ResponseEntity.ok(empleadoDetalleDTO);
     }
     
 }

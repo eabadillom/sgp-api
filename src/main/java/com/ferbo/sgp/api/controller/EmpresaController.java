@@ -22,12 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmpresaController 
 {
     private static Logger log = LogManager.getLogger(EmpresaController.class);
-    private static final String TIPO_ERROR_ACCESO = "Acceso";
     
     @Autowired
     private EmpresaSrv empresaSrv;
     
-    @GetMapping("empresas/obtenerEmpresas")
+    @GetMapping("/empresas")
     public ResponseEntity<?> listarEmpresas() 
     {
         List<EmpresaDTO> listEmpresasDTO = null;

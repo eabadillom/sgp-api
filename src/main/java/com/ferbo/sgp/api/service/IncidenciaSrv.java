@@ -219,7 +219,7 @@ public class IncidenciaSrv {
             
             Date entrada = DateUtil.offsetDateTimeToDate(dia);
             
-            Optional<RegistroAsistencia> registroPasado = buscarRegistroAusencia(empleado.getIdEmpleado(), dia, dia, registroFalta.getCodigo());
+            Optional<RegistroAsistencia> registroPasado = buscarRegistroAusencia(empleado.getIdEmpleado(), dia, registroFalta.getCodigo());
             
             if(registroPasado.isPresent()){
                 registro = registroPasado.get();
@@ -264,10 +264,9 @@ public class IncidenciaSrv {
         log.info("Num. registros de vacaciones / permisos guardados del empleado {} en asistencia: {}", empleado.getIdEmpleado(), cantidadRegistrosGuardados);
     }
     
-    public Optional<RegistroAsistencia> buscarRegistroAusencia(Integer idEmpleado, OffsetDateTime fechaInicio, OffsetDateTime fechaFin, String codigo){
-        OffsetDateTime inicio = DateUtil.setHourTime(fechaInicio, 0, 0, 0, 0);
-        OffsetDateTime fin = DateUtil.setHourTime(fechaFin, 0, 0, 0, 0);
-        return asistenciaRepo.buscarPorPeriodoAusencia(idEmpleado, inicio, fin, codigo);
+    public Optional<RegistroAsistencia> buscarRegistroAusencia(Integer idEmpleado, OffsetDateTime fecha, String codigo){
+        OffsetDateTime fechaRegistro = DateUtil.setHourTime(fecha, 0, 0, 0, 0);
+        return asistenciaRepo.buscarPorFecha(fechaRegistro, idEmpleado, codigo);
     }
 
     public void empleadoTieneDiasLaborales(Empleado empleado) {
@@ -440,9 +439,7 @@ public class IncidenciaSrv {
         // 4. Obtener registros de asistencia
         Empleado empleado = incidencia.getEmpleadoSol();
         String codigo = incidencia.getSolicitudPermiso().getTipoSolicitud().getClave();
-        List<RegistroAsistencia> asistencias = asistenciaRepo.buscarPorPeriodoSolicitud(
-                empleado.getIdEmpleado(), codigo, inicio, fin
-        );
+        List<RegistroAsistencia> asistencias = asistenciaRepo.buscarPorPeriodo(inicio, fin, empleado.getIdEmpleado(), codigo);
 
         if (asistencias.isEmpty()) {
             throw new IllegalStateException("El registro de las vacaciones de la incidencia está vacío");

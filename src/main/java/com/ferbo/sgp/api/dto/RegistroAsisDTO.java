@@ -3,7 +3,7 @@ package com.ferbo.sgp.api.dto;
 import java.util.List;
 import java.util.Objects;
 
-public class EmpleadoAsisDTO 
+public class RegistroAsisDTO 
 {
     private Integer id;
     private String nombre;
@@ -11,7 +11,7 @@ public class EmpleadoAsisDTO
     private String segundoAp;
     private List<RegistroAsistenciaDTO> asistencia;
 
-    public EmpleadoAsisDTO() {
+    public RegistroAsisDTO() {
     }
 
     public Integer getId() {
@@ -72,7 +72,7 @@ public class EmpleadoAsisDTO
         if (getClass() != obj.getClass()) {
             return false;
         }
-        final EmpleadoAsisDTO other = (EmpleadoAsisDTO) obj;
+        final RegistroAsisDTO other = (RegistroAsisDTO) obj;
         return Objects.equals(this.id, other.id);
     }
 

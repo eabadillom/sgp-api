@@ -1,6 +1,5 @@
 package com.ferbo.sgp.api.controller;
 
-import com.ferbo.sgp.api.dto.EmpleadoIncDTO;
 import com.ferbo.sgp.api.dto.IncapacidadDTO;
 import com.ferbo.sgp.api.dto.IncapacidadDetalleDTO;
 import com.ferbo.sgp.api.dto.IncapacidadGuardarDetalleDTO;
@@ -9,17 +8,22 @@ import com.ferbo.sgp.api.model.ControlIncapacidad;
 import com.ferbo.sgp.api.model.RiesgoTrabajo;
 import com.ferbo.sgp.api.model.TipoRiesgo;
 import com.ferbo.sgp.api.service.IncapacidadSrv;
+import com.ferbo.sgp.api.tool.SGPException;
 import java.util.List;
+import javax.validation.ConstraintViolationException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -35,8 +39,8 @@ public class IncapacidadController
     @Autowired
     private IncapacidadSrv incapacidadSrv;
     
-    @GetMapping(value = "/incapacidades/{fechaIni}/{fechaFin}", produces = "application/json")
-    public ResponseEntity<?> obtenerIncapacidadesPorPeriodo(@PathVariable String fechaIni, @PathVariable String fechaFin) 
+    @GetMapping(value = "/incapacidades", produces = "application/json")
+    public ResponseEntity<?> obtenerIncapacidadesPorPeriodo(@RequestParam(required = true) String fechaIni, @RequestParam(required = true) String fechaFin) 
     {
         List<IncapacidadDTO> incapacidadesDTO = null;
         
@@ -54,7 +58,7 @@ public class IncapacidadController
         return ResponseEntity.ok(incapacidadesDTO);
     }
     
-    @GetMapping(value = "/incapacidad/{id}", produces = "application/json")
+    @GetMapping(value = "/incapacidades/{id}", produces = "application/json")
     public ResponseEntity<?> obtenerIncapacidadPorID(@PathVariable Integer id) 
     {
         IncapacidadDetalleDTO incapacidadDetalleDTO = null;
@@ -73,8 +77,8 @@ public class IncapacidadController
         return ResponseEntity.ok(incapacidadDetalleDTO);
     }
     
-    @PatchMapping(value = "/incapacidad/{numEmpleado}/cancelar", produces = "application/json")
-    public ResponseEntity<?> cancelarIncapacidad(@PathVariable String numEmpleado, @RequestBody IncapacidadDetalleDTO body)
+    @DeleteMapping(value = "/incapacidades/{num-empleado}", produces = "application/json")
+    public ResponseEntity<?> cancelarIncapacidad(@PathVariable("num-empleado") String numEmpleado, @RequestBody IncapacidadDetalleDTO body)
     {
         IncapacidadDetalleDTO incapacidadDetalleDTO = null;
         
@@ -93,26 +97,7 @@ public class IncapacidadController
         return ResponseEntity.ok(incapacidadDetalleDTO);
     }
     
-    @GetMapping(value = "/incapacidad/empleados", produces = "application/json")
-    public ResponseEntity<?> obtenerEmpleados() 
-    {
-        List<EmpleadoIncDTO> empleadosDTO = null;
-        
-        try {
-            log.info("Inicio proceso para obtener todos los empleados.");
-            empleadosDTO = incapacidadSrv.obtenerEmpleados();
-            log.info("Finaliza proceso para obtener todos los empleados.");
-        } catch (RuntimeException rtEx) {
-            log.warn("Problema al obtener los empleados.", rtEx);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(rtEx.getMessage());
-        } catch (Exception ex) {
-            log.error("Problema desconocido al obtener los empleados.", ex);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Contacte con el administrador de sistemas");
-        }
-        return ResponseEntity.ok(empleadosDTO);
-    }
-    
-    @GetMapping(value = "/incapacidad/tiposIncapacidades", produces = "application/json")
+    @GetMapping(value = "/incapacidades/tipos-incapacidades", produces = "application/json")
     public ResponseEntity<?> obtenerTiposIncapacidades() 
     {
         List<TipoIncapacidadDTO> tipoIncapacidadesDTO = null;
@@ -131,7 +116,7 @@ public class IncapacidadController
         return ResponseEntity.ok(tipoIncapacidadesDTO);
     }
     
-    @GetMapping(value = "/incapacidad/controlIncapacidades", produces = "application/json")
+    @GetMapping(value = "/incapacidades/control-incapacidades", produces = "application/json")
     public ResponseEntity<?> obtenerControlIncapacidades() 
     {
         List<ControlIncapacidad> controlIncapacidades = null;
@@ -150,7 +135,7 @@ public class IncapacidadController
         return ResponseEntity.ok(controlIncapacidades);
     }
     
-    @GetMapping(value = "/incapacidad/riesgosTrabajos", produces = "application/json")
+    @GetMapping(value = "/incapacidades/riesgos-trabajos", produces = "application/json")
     public ResponseEntity<?> obtenerRiesgosDeTrabajo() 
     {
         List<RiesgoTrabajo> riesgosDeTrabajo = null;
@@ -169,7 +154,7 @@ public class IncapacidadController
         return ResponseEntity.ok(riesgosDeTrabajo);
     }
     
-    @GetMapping(value = "/incapacidad/tiposRiesgos", produces = "application/json")
+    @GetMapping(value = "/incapacidades/tipos-riesgos", produces = "application/json")
     public ResponseEntity<?> obtenerTiposDeRiesgo() 
     {
         List<TipoRiesgo> tiposDeRiesgo = null;
@@ -188,7 +173,7 @@ public class IncapacidadController
         return ResponseEntity.ok(tiposDeRiesgo);
     }
     
-    @PatchMapping("/incapacidad/guardar")
+    @PostMapping("/incapacidades")
     public ResponseEntity<?> guardarIncapacidad(@RequestBody IncapacidadGuardarDetalleDTO body) 
     {
         IncapacidadGuardarDetalleDTO incapacidadDetalleDTO = null;
@@ -196,11 +181,20 @@ public class IncapacidadController
             log.info("Inicia el proceso para guardar la incapacidad");
             incapacidadDetalleDTO = incapacidadSrv.guardarIncapacidad(body);
             log.info("Finaliza el proceso para guardad la incapacidad");
-        }catch (RuntimeException rtEx) {
-            log.warn("Hubo algun problema en la base de datos.", rtEx);
+        } catch (DataIntegrityViolationException ex) {
+            log.error("Error de integridad al guardar la incapacidad.", ex);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("No fue posible guardar la incapacidad debido a un conflicto con los datos registrados.");
+        } catch (ConstraintViolationException ex) {
+            log.warn("Se incumplieron restricciones al guardar la incapacidad.", ex);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Los datos proporcionados no cumplen con las restricciones requeridas.");
+        } catch (SGPException ex) {
+            log.warn("No se encontró información requerida para guardar la incapacidad.", ex);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
+        } catch (RuntimeException rtEx) {
+            log.warn("Hubo algun problema general.", rtEx);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(rtEx.getMessage());
         } catch (Exception ex) {
-            log.error("Hubo algun problema.", ex);
+            log.error("Hubo algun problema al guardar.", ex);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
         }
         return ResponseEntity.ok(incapacidadDetalleDTO);
