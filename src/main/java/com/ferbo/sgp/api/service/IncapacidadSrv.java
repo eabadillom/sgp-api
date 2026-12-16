@@ -1,11 +1,9 @@
 package com.ferbo.sgp.api.service;
 
-import com.ferbo.sgp.api.dto.EmpleadoIncDTO;
 import com.ferbo.sgp.api.dto.IncapacidadDTO;
 import com.ferbo.sgp.api.dto.IncapacidadDetalleDTO;
 import com.ferbo.sgp.api.dto.IncapacidadGuardarDetalleDTO;
 import com.ferbo.sgp.api.dto.TipoIncapacidadDTO;
-import com.ferbo.sgp.api.mapper.EmpleadoIncMapper;
 import com.ferbo.sgp.api.mapper.IncapacidadDetalleMapper;
 import com.ferbo.sgp.api.mapper.IncapacidadGuardarDetalleMapper;
 import com.ferbo.sgp.api.mapper.IncapacidadMapper;
@@ -34,6 +32,7 @@ import com.ferbo.sgp.api.repository.SolicitudPermisoRepo;
 import com.ferbo.sgp.api.repository.TipoIncapacidadRepo;
 import com.ferbo.sgp.api.repository.TipoRiesgoRepo;
 import com.ferbo.sgp.api.tool.DateUtil;
+import com.ferbo.sgp.api.tool.SGPException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +42,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 import javax.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -97,9 +95,6 @@ public class IncapacidadSrv
     
     @Autowired
     private IncapacidadGuardarDetalleMapper incacidadGuardarDetalleMapper;
-    
-    @Autowired
-    private EmpleadoIncMapper empleadoMapper;
     
     @Autowired
     private TipoIncapacidadMapper tipoIncapacidadMapper;
@@ -186,21 +181,6 @@ public class IncapacidadSrv
         return incapacidadDetalleDTO;
     }
     
-    public List<EmpleadoIncDTO> obtenerEmpleados()
-    {
-        List<EmpleadoIncDTO> listEmpleadosDTO = empleadoRepo.findByActivo().stream()
-                .map(this::convertirEmpleadoIncToDTO).collect(Collectors.toList());
-        
-        List<EmpleadoIncDTO> listEmpleadosOrdenado = listEmpleadosDTO.stream()
-            .sorted(Comparator.comparing(EmpleadoIncDTO::getNombre)
-                .thenComparing(EmpleadoIncDTO::getPrimerApEmpleado))
-            .collect(Collectors.toList());
-        
-        log.info("Num. de empleados: {}", listEmpleadosOrdenado.size());
-        
-        return listEmpleadosOrdenado;
-    }
-    
     public List<TipoIncapacidadDTO> obtenerTipoIncapacidad()
     {
         List<TipoIncapacidadDTO> listTiposIncapacidadesDTO = tipoIncapacidadRepo.findAll().stream()
@@ -238,108 +218,88 @@ public class IncapacidadSrv
         return listTipoRiesgo;
     }
     
-    public IncapacidadGuardarDetalleDTO guardarIncapacidad(IncapacidadGuardarDetalleDTO body)
+    public IncapacidadGuardarDetalleDTO guardarIncapacidad(IncapacidadGuardarDetalleDTO body) throws SGPException
     {
         log.info("Iniciando el guardado de la incapacidad");
-        Incapacidad incapacidad = null;
-        try
+        Incapacidad incapacidad = new Incapacidad();
+        boolean riesgoTrabajoDefuncion = false;
+        List<OffsetDateTime> diasAsueto = this.diasDeAsueto();    
+
+        Empleado empleadoInc = empleadoRepo.findById(body.getIdEmpleadoInc())
+                .orElseThrow(() -> new SGPException("No existe empleado con ese identificador"));
+
+        empleadoTieneDiasLaborales(empleadoInc);
+
+        Empleado empleadpRev = empleadoRepo.findByNumeroEmpleado(body.getIdEmpleadoRev())
+            .orElseThrow(() -> new SGPException("No se encontro registro de empleado revisión"));
+
+        InformacionEmpresa datoEmpresaEmpleado = empleadoInc.getInformacionEmpresa();
+        if(datoEmpresaEmpleado == null)
         {
-            incapacidad = new Incapacidad();
-            boolean riesgoTrabajoDefuncion = false;
-            List<OffsetDateTime> diasAsueto = this.diasDeAsueto();    
+            throw new SGPException("El empleado no tiene información empresarial, consulta con RH");
+        }
 
-            Empleado empleadoInc = empleadoRepo.findById(body.getIdEmpleadoInc())
-                    .orElseThrow(() -> new RuntimeException("Error: no existe empleado con ese identificador"));
+        TipoIncapacidad tipoIncapacidad = tipoIncapacidadRepo.findById(body.getTipoIncapacidad())
+                .orElseThrow(() -> new SGPException("No existe tipo incapacidad con ese identificador"));
 
-            empleadoTieneDiasLaborales(empleadoInc);
+        ControlIncapacidad controlIncapacidad = controlIncapacidadRepo.findById(body.getControlIncapacidad())
+                .orElseThrow(() -> new SGPException("No existe control incapacidad con ese identificador"));
 
-            Empleado empleadpRev = empleadoRepo.findByNumeroEmpleado(body.getIdEmpleadoRev())
-                .orElseThrow(() -> new RuntimeException("Error: no se encontro registro de empleado revisión"));
-
-            InformacionEmpresa datoEmpresaEmpleado = empleadoInc.getInformacionEmpresa();
-            if(datoEmpresaEmpleado == null)
-            {
-                throw new RuntimeException("Error: el empleado no tiene información empresarial, consulta con RH");
-            }
-
-            TipoIncapacidad tipoIncapacidad = tipoIncapacidadRepo.findById(body.getTipoIncapacidad())
-                    .orElseThrow(() -> new RuntimeException("Error: no existe tipo incapacidad con ese identificador"));
-
-            ControlIncapacidad controlIncapacidad = controlIncapacidadRepo.findById(body.getControlIncapacidad())
-                    .orElseThrow(() -> new RuntimeException("Error: no existe control incapacidad con ese identificador"));
-
-            OffsetDateTime fechaIni = body.getFechaInicio();
-            OffsetDateTime fechaFin = null;
-            if(body.getDiasAutorizados() == 0)
-            {
-
-                fechaFin = fechaIni;
-            }else
-            {
-                fechaFin = DateUtil.dateToOffsetDateTime(DateUtil.agregaFechaFin(DateUtil.offsetDateTimeToDate(fechaIni), body.getDiasAutorizados()));
-            }
-
-            OffsetDateTime fechaCaptura = OffsetDateTime.now();
-            EstatusIncapacidad estatusIncapacidadAceptada = estatusIncapacidadRepo.findByClave("A");
-
-            incapacidad.setIdEmpleadoInc(empleadoInc);
-            incapacidad.setIdEmpleadoRev(empleadpRev);
-            incapacidad.setTipoIncapacidad(tipoIncapacidad);
-            incapacidad.setControlIncapacidad(controlIncapacidad);
-
-            RiesgoTrabajo riesgoTrabajo = null;
-            TipoRiesgo tipoRiesgo = null;
-
-            if(body.getRiesgoTrabajo() != null)
-            {
-                riesgoTrabajo = riesgoTrabajoRepo.findById(body.getRiesgoTrabajo())
-                        .orElseThrow(() -> new RuntimeException("Error: no existe riesgo de trabajo con ese identificador"));
-                incapacidad.setSecuelaRiesgoTrabajo(riesgoTrabajo);
-            }
-
-            if(body.getTipoRiesgo() != null)
-            {
-                tipoRiesgo = tipoRiesgoRepo.findById(body.getTipoRiesgo())
-                        .orElseThrow(() -> new RuntimeException("Error: no existe tipo de riesgo con ese identificador"));
-                incapacidad.setTipoRiesgo(tipoRiesgo);
-            }
-
-            incapacidad.setFolio(body.getFolio());
-            incapacidad.setDiasAutorizados(body.getDiasAutorizados());
-            incapacidad.setFechaInicio(fechaIni);
-            incapacidad.setFechaFin(fechaFin);
-            incapacidad.setFechaCaptura(fechaCaptura);
-            incapacidad.setDescripcion(body.getDescripcion());
-            incapacidad.setEstatusSolicitud(estatusIncapacidadAceptada);
-
-            log.info("info incapacidad {}", incapacidad.toString());
-            riesgoTrabajoDefuncion = validarSolicitudIncapacidad(incapacidad);
-            
-            incapacidadRepo.save(incapacidad);
-            
-            if(riesgoTrabajoDefuncion == false)
-            {
-                this.guardarRegistroIncapacidad(empleadoInc, incapacidad.getFechaInicio(), incapacidad.getFechaFin(), diasAsueto);
-            }
-            
-        }catch (DataIntegrityViolationException | ConstraintViolationException ex)
+        OffsetDateTime fechaIni = body.getFechaInicio();
+        OffsetDateTime fechaFin = null;
+        if(body.getDiasAutorizados() == 0)
         {
-            log.error("Error: {}", ex);
-            String mensaje = "Error, consulte con el administrador de sistemas";
-            throw new RuntimeException(mensaje);
-        }catch (RuntimeException e)
+
+            fechaFin = fechaIni;
+        }else
         {
-            log.error("Error: {}", e);
-            throw new RuntimeException(e.getMessage());
-        }catch (Exception e)
+            fechaFin = DateUtil.dateToOffsetDateTime(DateUtil.agregaFechaFin(DateUtil.offsetDateTimeToDate(fechaIni), body.getDiasAutorizados()));
+        }
+
+        OffsetDateTime fechaCaptura = OffsetDateTime.now();
+        EstatusIncapacidad estatusIncapacidadAceptada = estatusIncapacidadRepo.findByClave("A");
+
+        incapacidad.setIdEmpleadoInc(empleadoInc);
+        incapacidad.setIdEmpleadoRev(empleadpRev);
+        incapacidad.setTipoIncapacidad(tipoIncapacidad);
+        incapacidad.setControlIncapacidad(controlIncapacidad);
+
+        RiesgoTrabajo riesgoTrabajo = null;
+        TipoRiesgo tipoRiesgo = null;
+
+        if(body.getRiesgoTrabajo() != null)
         {
-            log.error("Error: {}", e);
-            String mensaje = "Error, consulte con el administrador de sistemas";
-            throw new RuntimeException(mensaje);
+            riesgoTrabajo = riesgoTrabajoRepo.findById(body.getRiesgoTrabajo())
+                    .orElseThrow(() -> new SGPException("No existe riesgo de trabajo con ese identificador"));
+            incapacidad.setSecuelaRiesgoTrabajo(riesgoTrabajo);
+        }
+
+        if(body.getTipoRiesgo() != null)
+        {
+            tipoRiesgo = tipoRiesgoRepo.findById(body.getTipoRiesgo())
+                    .orElseThrow(() -> new SGPException("No existe tipo de riesgo con ese identificador"));
+            incapacidad.setTipoRiesgo(tipoRiesgo);
+        }
+
+        incapacidad.setFolio(body.getFolio());
+        incapacidad.setDiasAutorizados(body.getDiasAutorizados());
+        incapacidad.setFechaInicio(fechaIni);
+        incapacidad.setFechaFin(fechaFin);
+        incapacidad.setFechaCaptura(fechaCaptura);
+        incapacidad.setDescripcion(body.getDescripcion());
+        incapacidad.setEstatusSolicitud(estatusIncapacidadAceptada);
+
+        log.info("info incapacidad {}", incapacidad.toString());
+        riesgoTrabajoDefuncion = validarSolicitudIncapacidad(incapacidad);
+
+        incapacidadRepo.save(incapacidad);
+
+        if(riesgoTrabajoDefuncion == false)
+        {
+            this.guardarRegistroIncapacidad(empleadoInc, incapacidad.getFechaInicio(), incapacidad.getFechaFin(), diasAsueto);
         }
         
-        IncapacidadGuardarDetalleDTO incapacidadDetalleDTO = this.convertirGuardarDetalle(incapacidad);
-        return incapacidadDetalleDTO;
+        return this.convertirGuardarDetalle(incapacidad);
     }
     
     public void guardarRegistroIncapacidad(Empleado empleado, OffsetDateTime fechaInicio, OffsetDateTime fechaFin, List<OffsetDateTime> diasAsueto)
@@ -382,15 +342,15 @@ public class IncapacidadSrv
     public void empleadoTieneDiasLaborales(Empleado empleado)
     {
         if (empleado == null) {
-            throw new RuntimeException("Error: el empleado no tiene informacion");
+            throw new RuntimeException("El empleado no tiene informacion");
         }
 
         if (empleado.getInformacionEmpresa() == null) {
-            throw new RuntimeException("Error: el empleado no tiene informacion empresarial");
+            throw new RuntimeException("El empleado no tiene informacion empresarial");
         }
 
         if (empleado.getInformacionEmpresa().getDiaLunes() == false || empleado.getInformacionEmpresa().getDiaMartes() == false || empleado.getInformacionEmpresa().getDiaMiercoles() == false || empleado.getInformacionEmpresa().getDiaJueves() == false || empleado.getInformacionEmpresa().getDiaViernes() == false) {
-            throw new RuntimeException("Error: el empleado no tiene dias laborales asignados. Por favor contactar a RH");
+            throw new RuntimeException("El empleado no tiene dias laborales asignados. Por favor contactar a RH");
         }
     }
     
@@ -505,7 +465,7 @@ public class IncapacidadSrv
         listaFechasAsistencia = DateUtil.diasVacacionesSolicitados(listaFechasAsistencia, diasDeAsueto(), empleado.getInformacionEmpresa());
         int totalFechasIncapacidades = listaFechasAsistencia.size();
         
-        List<RegistroAsistencia> listaRegistroAsistencia = asistenciaRepo.buscarPorPeriodoSolicitud(empleado.getIdEmpleado(), clave, fechaInicio, fechaFin);
+        List<RegistroAsistencia> listaRegistroAsistencia = asistenciaRepo.buscarPorPeriodo(fechaInicio, fechaFin, empleado.getIdEmpleado(), clave);
         int totalRegistros = listaRegistroAsistencia.size();
         horaEntrada = 12;
         
@@ -519,7 +479,7 @@ public class IncapacidadSrv
             {
                 OffsetDateTime auxFecha = DateUtil.getOffsetDateTime(aux.getYear(), aux.getMonth().getValue(), aux.getDayOfMonth(), horaEntrada, 0, 0);
                 log.info("Aux Fecha: {}", auxFecha);
-                registro = asistenciaRepo.buscarPorFechaEstatus(empleado.getIdEmpleado(), auxFecha, clave)
+                registro = asistenciaRepo.buscarPorFecha(auxFecha, empleado.getIdEmpleado(), clave)
                     .orElseThrow(() -> new RuntimeException("Error: no existe registro con num. empleado y fechas"));
                 if(registro != null)
                 {
@@ -667,11 +627,6 @@ public class IncapacidadSrv
     public IncapacidadGuardarDetalleDTO convertirGuardarDetalle(Incapacidad incapacidad)
     {
         return incacidadGuardarDetalleMapper.toDTO(incapacidad);
-    }
-    
-    public EmpleadoIncDTO convertirEmpleadoIncToDTO(Empleado empleado)
-    {
-        return empleadoMapper.toDTO(empleado);
     }
     
     public TipoIncapacidadDTO convertirTipoIncapacidadToDTO(TipoIncapacidad tipoIncapacidad)

@@ -30,6 +30,8 @@ import com.ferbo.tools.exception.RuleException;
 public class ControlMovilSrv {
 
     private static Logger log = LogManager.getLogger(ControlMovilSrv.class);
+    private static final long DIA = 24L * 60 * 60 * 1000;
+    private static final long VIGENCIA = 7 * DIA;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -84,14 +86,14 @@ public class ControlMovilSrv {
         ControlMovil nuevoToken = controlMovilRepo.findTopBySistemaOrderByIdDesc(sistemaReferencia);
 
         if(nuevoToken != null) { 
-            int validezToken = hoy.compareTo(nuevoToken.getExpiracion());
+            Boolean validezToken = estaEnUltimoDia(nuevoToken);
             log.info("El ultimo token del sistema solicitante: {}", nuevoToken);
-            if(validezToken <= 0 && nuevoToken.getValido()){
+            if(!validezToken && nuevoToken.getValido()){
                 log.info("Ya existe un token valido, se mantiene");
                 log.info("Inicia proceso de para notificar del token existente");
                 token = nuevoToken.getToken();
                 refreshToken = nuevoToken.getToken();
-                fechaExpiracion = nuevoToken.getExpiracion();
+                fechaExpiracion = new Date(System.currentTimeMillis() + VIGENCIA);
                 valido = nuevoToken.getValido();
                 log.info("Finaliza proceso de para notificar del token existente");
             } else {
@@ -129,6 +131,12 @@ public class ControlMovilSrv {
         log.info("Finaliza proceso para construir el usurio");
 
         return usuario;
+    }
+    
+    public boolean estaEnUltimoDia(ControlMovil t) 
+    {
+        long inicioUltimoDia = t.getExpiracion().getTime() - DIA;
+        return System.currentTimeMillis() >= inicioUltimoDia;
     }
 
     public String deshabilitarToken(String authHeader){

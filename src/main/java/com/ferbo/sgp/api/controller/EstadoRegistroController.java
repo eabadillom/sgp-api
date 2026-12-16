@@ -26,7 +26,7 @@ public class EstadoRegistroController
     @Autowired
     EstadoRegistroSrv estadoRegistroSrv;
     
-    @GetMapping(value = "/asistencia/estatus", produces = "application/json")
+    @GetMapping(value = "/asistencias/estatus", produces = "application/json")
     public ResponseEntity<?> obtenerRegistrosPorEstado() 
     {
         List<EstatusAsistenciaDTO> listEstatusRegistros = null;

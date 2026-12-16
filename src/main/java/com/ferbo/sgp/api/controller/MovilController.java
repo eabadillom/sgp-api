@@ -44,7 +44,7 @@ public class MovilController {
     @Autowired
     private SecurityTool securityTool;
 
-    @PostMapping("/generar")
+    @PostMapping("/sesiones")
     public ResponseEntity<?> inicioPantalla(HttpServletRequest request, @RequestBody UsuarioMovilDTO body) {
         UsuarioMovilDTO usuario = null; 
         try{
@@ -61,12 +61,12 @@ public class MovilController {
         return ResponseEntity.ok(usuario);
     }
 
-    @GetMapping("/verificar")
+    @GetMapping("/sesiones/verificar")
     public ResponseEntity<?> verificarToken() {
         return ResponseEntity.ok("Acceso autorizado");
     }
 
-    @GetMapping("/deshabilitar")
+    @GetMapping("/sesiones/logout")
     public ResponseEntity<?> deshabilitarToken(@RequestHeader("Authorization") String authHeader){
         try {
         log.info("Inicia proceso para desahibilitar el token del sistema.");
@@ -83,7 +83,7 @@ public class MovilController {
        }
     }
     
-    @PostMapping("/autenticacion/cambiarPassword")
+    @PostMapping("/sesiones/cambiar-password")
     public ResponseEntity<?> cambiarContrasenia(HttpServletRequest request, @RequestBody SistemaDTO body) {
         try {
             log.info("Inicia proceso para extraer el token de la solicitud");

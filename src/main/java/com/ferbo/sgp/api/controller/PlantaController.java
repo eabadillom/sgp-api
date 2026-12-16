@@ -22,12 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PlantaController 
 {
     private static Logger log = LogManager.getLogger(PlantaController.class);
-    private static final String TIPO_ERROR_ACCESO = "Acceso";
     
     @Autowired
     private PlantaSrv plantaSrv;
     
-    @GetMapping("plantas/obtenerPlantas")
+    @GetMapping("/plantas")
     public ResponseEntity<?> listarPlantas() 
     {
         List<PlantaDTO> listPlantaDTO = null;

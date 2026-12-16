@@ -1,5 +1,7 @@
 package com.ferbo.sgp.api.service;
+
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -9,11 +11,17 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.ferbo.sgp.api.dto.RegistroAsisDTO;
+import com.ferbo.sgp.api.dto.RegistroAsistenciaDTO;
 import com.ferbo.sgp.api.dto.RegistroDetalleDTO;
 import com.ferbo.sgp.api.dto.RegistroDTO;
+import com.ferbo.sgp.api.mapper.EmpleadoAsisMapper;
+import com.ferbo.sgp.api.mapper.RegistroAsistenciaMapper;
 import com.ferbo.sgp.api.mapper.RegistroDetalleMapper;
 import com.ferbo.sgp.api.mapper.RegistroMapper;
+import com.ferbo.sgp.api.model.Empleado;
 import com.ferbo.sgp.api.model.RegistroAsistencia;
+import com.ferbo.sgp.api.repository.EmpleadoRepo;
 import com.ferbo.sgp.api.repository.EstadoRegistroRepo;
 import com.ferbo.sgp.api.repository.RegistroAsistenciaRepo;
 import com.ferbo.sgp.api.tool.DateUtil;
@@ -24,15 +32,24 @@ public class RegistroAsistenciaSrv {
 
 	@Autowired
 	private RegistroAsistenciaRepo asistenciaRepo;
+        
+        @Autowired
+        private EmpleadoRepo empleadoRepo;
 
 	@Autowired
-	RegistroDetalleMapper registroCompletoMapper;
+	private RegistroDetalleMapper registroCompletoMapper;
 
 	@Autowired
-	RegistroMapper registroParcialMapper;
+	private RegistroMapper registroParcialMapper;
 
 	@Autowired
-	EstadoRegistroRepo estadoRegistroRepo;
+	private EstadoRegistroRepo estadoRegistroRepo;
+        
+        @Autowired
+        private EmpleadoAsisMapper empleadoAsisMapper;
+
+        @Autowired
+        private RegistroAsistenciaMapper registroAsistenciaMapper;
 
 	public RegistroAsistencia guardar(RegistroAsistencia asistencia) {
 		RegistroAsistencia asistenciaPrevia = null;
@@ -89,14 +106,52 @@ public class RegistroAsistenciaSrv {
 			fechaInicio = fechaAux;
 		}
 
-		List<RegistroDTO> registrosAsistenciaDTO = asistenciaRepo
-				.buscarPorPeriodoYEstatus(codgio, fechaInicio, fechaFinal)
-				.stream()
-				.map(this::convertir)
-				.collect(Collectors.toList());
-
-		return registrosAsistenciaDTO;
+		return asistenciaRepo.buscarPorPeriodo(fechaInicio, fechaFinal, null, codgio)
+                        .stream()
+                        .map(this::convertir)
+                        .collect(Collectors.toList());
 	}
+        
+        public List<RegistroAsisDTO> buscarPorParametros(String fechaIni, String fechaFin, Integer idPlanta, Integer idEmpresa) 
+        {
+            OffsetDateTime fechaInicio = DateUtil.stringToOffSetTime(fechaIni);
+            OffsetDateTime fechaFinal = DateUtil.stringToOffSetTime(fechaFin);
+
+            fechaInicio = DateUtil.resetOffSetTime(fechaInicio);
+            fechaFinal = DateUtil.setToEndOfDay(fechaFinal);
+
+            return empleadoRepo.findByParametros(fechaInicio, fechaFinal, idPlanta, idEmpresa).stream().map(this::convertirEmpleadoAsis).collect(Collectors.toList());
+        }
+        
+        public RegistroAsisDTO obtenerRegistrosPorEmpleado(String fechaIni, String fechaFin, Integer idEmpleado) 
+        {
+            OffsetDateTime fechaInicio = DateUtil.stringToOffSetTime(fechaIni);
+            OffsetDateTime fechaFinal = DateUtil.stringToOffSetTime(fechaFin);
+
+            fechaInicio = DateUtil.resetOffSetTime(fechaInicio);
+            fechaFinal = DateUtil.setToEndOfDay(fechaFinal);
+
+            Empleado empleado = empleadoRepo.findById(idEmpleado).orElseThrow(()-> new RuntimeException("No se encontro al empleado con el identificador dado"));
+            List<RegistroAsistencia> listAsistencia = asistenciaRepo.buscarPorPeriodo(fechaInicio, fechaFinal, idEmpleado, null);
+
+            RegistroAsisDTO empleadoDTO = new RegistroAsisDTO();
+            empleadoDTO.setId(idEmpleado);
+            empleadoDTO.setNombre(empleado.getNombre());
+            empleadoDTO.setPrimerAp(empleado.getPrimeroAp());
+            empleadoDTO.setSegundoAp(empleado.getSegundoAp());
+
+            List<RegistroAsistenciaDTO> listAsistenciaDTO = new ArrayList();
+            for(RegistroAsistencia registro : listAsistencia) {
+                RegistroAsistenciaDTO asistenciaDTO = new RegistroAsistenciaDTO();
+                asistenciaDTO.setId(registro.getId());
+                asistenciaDTO.setFechaEntrada(registro.getFechaEntrada());
+                asistenciaDTO.setCodigoRegistro(registro.getStatus().getCodigo());
+                listAsistenciaDTO.add(asistenciaDTO);
+            }
+            empleadoDTO.setAsistencia(listAsistenciaDTO);
+
+            return empleadoDTO;
+        }
 
 	public RegistroDetalleDTO obtenerRegistoPorId(Integer id) throws Exception {
 
@@ -125,18 +180,25 @@ public class RegistroAsistenciaSrv {
         
         public RegistroAsistencia buscarPorFechaEstatus(Integer idEmp, OffsetDateTime fecha, String codigo)
         {
-            RegistroAsistencia registro = asistenciaRepo.buscarPorFechaEstatus(idEmp, fecha, codigo)
-                                .orElseThrow(() -> new RuntimeException("No existe registro con ese identificador y fechas"));
+            RegistroAsistencia registro = asistenciaRepo.buscarPorFecha(fecha, idEmp, codigo)
+                    .orElseThrow(() -> new RuntimeException("No existe registro con ese identificador y fechas"));
             return registro;
         }
         
         public List<RegistroAsistencia> buscarPorEmpPeriodoSolicitud (Integer idEmp, String codigo, OffsetDateTime fechaInicial, OffsetDateTime fechaFin)
         {
-            List<RegistroAsistencia> listRegistroAsistencia = asistenciaRepo.buscarPorPeriodoSolicitud(idEmp, codigo, fechaInicial, fechaFin);
-            return listRegistroAsistencia;
+            return asistenciaRepo.buscarPorPeriodo(fechaInicial, fechaFin, idEmp, codigo);
         }
 
 	public RegistroDTO convertir(RegistroAsistencia registroAsistencia) {
 		return registroParcialMapper.toDTO(registroAsistencia);
 	}
+        
+        public RegistroAsisDTO convertirEmpleadoAsis(Empleado empleado) {
+            return empleadoAsisMapper.toDTO(empleado);
+        }
+
+        public RegistroAsistenciaDTO convertirRegistroAsistencia(RegistroAsistencia registro) {
+            return registroAsistenciaMapper.toDTO(registro);
+        }
 }
