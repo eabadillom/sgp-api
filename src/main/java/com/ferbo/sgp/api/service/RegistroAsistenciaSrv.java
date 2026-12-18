@@ -114,6 +114,7 @@ public class RegistroAsistenciaSrv {
         
         public List<RegistroAsisDTO> buscarPorParametros(String fechaIni, String fechaFin, Integer idPlanta, Integer idEmpresa) 
         {
+            log.info("Buscando empleados por el periodo {} al {}, planta {} y empresa {}.", fechaIni, fechaFin, idPlanta, idEmpresa);
             OffsetDateTime fechaInicio = DateUtil.stringToOffSetTime(fechaIni);
             OffsetDateTime fechaFinal = DateUtil.stringToOffSetTime(fechaFin);
 
@@ -125,6 +126,7 @@ public class RegistroAsistenciaSrv {
         
         public RegistroAsisDTO obtenerRegistrosPorEmpleado(String fechaIni, String fechaFin, Integer idEmpleado) 
         {
+            log.info("Buscando asistencias del empleado {} del periodo {} al {}.", idEmpleado,fechaIni, fechaFin);
             OffsetDateTime fechaInicio = DateUtil.stringToOffSetTime(fechaIni);
             OffsetDateTime fechaFinal = DateUtil.stringToOffSetTime(fechaFin);
 

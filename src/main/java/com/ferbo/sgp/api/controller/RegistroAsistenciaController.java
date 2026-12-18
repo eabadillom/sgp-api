@@ -103,7 +103,7 @@ public class RegistroAsistenciaController {
         
         try {
             log.info("Inicia proceso para buscar los empleados con registro de asistencia");
-            listEmpleado = registroAsistenciaSrv.buscarPorParametros(fechaInicio, fechaFin, idEmpresa, idPlanta);
+            listEmpleado = registroAsistenciaSrv.buscarPorParametros(fechaInicio, fechaFin, idPlanta, idEmpresa);
             log.info("Termina proceso para buscar los empleados con registro de asistencia");
         } catch (ToolException ex) {
             log.info("Error: {}", ex.getMessage(), ex);
