@@ -18,6 +18,7 @@ import com.ferbo.sgp.api.dto.IncidenciaPermisoDTO;
 import com.ferbo.sgp.api.service.IncidenciaSrv;
 import static com.ferbo.sgp.api.tool.ErrorResponseBuilder.construirErrorMovil;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("movil")
@@ -30,8 +31,8 @@ public class IncidenciaController {
     @Autowired
     private IncidenciaSrv incidenciaSrv;
 
-    @GetMapping(value = "/incidencias/{tipo}/{fechaIni}/{fechaFin}", produces = "application/json")
-    public ResponseEntity<?> obtenerIncicidenciasPorTipoYPeriodo(@PathVariable String tipo, @PathVariable String fechaIni, @PathVariable String fechaFin) {
+    @GetMapping(value = "/incidencias", produces = "application/json")
+    public ResponseEntity<?> obtenerIncicidenciasPorTipoYPeriodo(@RequestParam(required = true) String tipo, @RequestParam(required = true) String fechaIni, @RequestParam(required = true) String fechaFin) {
 
         List<IncidenciaDTO> incidenciasDTO = null;
         try {
@@ -48,7 +49,7 @@ public class IncidenciaController {
         return ResponseEntity.ok(incidenciasDTO);
     }
 
-    @PatchMapping("/incidencias/{id}/estatus")
+    @PatchMapping("/incidencias/{id}")
     public ResponseEntity<?> actualizarEstatusIncidencia(@PathVariable Integer id, @RequestBody IncidenciaPermisoDTO body) {
         IncidenciaPermisoDTO incidenciaPermisoDTO = null;
         try {
@@ -72,7 +73,7 @@ public class IncidenciaController {
         return ResponseEntity.ok(incidenciaPermisoDTO);
     }
     
-    @GetMapping(value = "/incidencia/{id}", produces = "application/json")
+    @GetMapping(value = "/incidencias/{id}", produces = "application/json")
     public ResponseEntity<?> obtenerIncicidenciasPorID(@PathVariable Integer id) 
     {
         IncidenciaPermisoDTO incidenciasPermisoDTO = null;

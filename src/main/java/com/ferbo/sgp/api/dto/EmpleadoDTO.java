@@ -1,22 +1,23 @@
 package com.ferbo.sgp.api.dto;
 
+import java.util.Objects;
+
 public class EmpleadoDTO 
 {
-    private String numero;
+    private Integer id;
     private String nombre;
     private String primerApellido;
     private String segundoApellido;
-    private String puesto;
-
+    
     public EmpleadoDTO() {
     }
 
-    public String getNumero() {
-        return numero;
+    public Integer getId() {
+        return id;
     }
 
-    public void setNumero(String numero) {
-        this.numero = numero;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getNombre() {
@@ -42,13 +43,32 @@ public class EmpleadoDTO
     public void setSegundoApellido(String segundoApellido) {
         this.segundoApellido = segundoApellido;
     }
-
-    public String getPuesto() {
-        return puesto;
+    
+    @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 97 * hash + Objects.hashCode(this.id);
+        return hash;
     }
 
-    public void setPuesto(String puesto) {
-        this.puesto = puesto;
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final EmpleadoDTO other = (EmpleadoDTO) obj;
+        return Objects.equals(this.id, other.id);
+    }
+    
+    @Override
+    public String toString() {
+        return "EmpleadoDTO[" + "id: " + id + ", nombre: " + nombre + ", primerApellido: " + primerApellido + ", segundoApellido: " + segundoApellido + ']';
     }
     
 }

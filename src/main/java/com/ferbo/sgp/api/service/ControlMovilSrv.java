@@ -12,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ferbo.sgp.api.auth.JwtUtil;
+import com.ferbo.sgp.api.dto.ControlMovilDTO;
 import com.ferbo.sgp.api.dto.UsuarioMovilDTO;
+import com.ferbo.sgp.api.mapper.ControlMovilMapper;
 import com.ferbo.sgp.api.model.ControlMovil;
 import com.ferbo.sgp.api.model.Empleado;
 import com.ferbo.sgp.api.model.Sistema;
@@ -28,6 +30,8 @@ import com.ferbo.tools.exception.RuleException;
 public class ControlMovilSrv {
 
     private static Logger log = LogManager.getLogger(ControlMovilSrv.class);
+    private static final long DIA = 24L * 60 * 60 * 1000;
+    private static final long VIGENCIA = 7 * DIA;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -43,6 +47,9 @@ public class ControlMovilSrv {
 
     @Autowired
     private EmpleadoSrv empleadoService;
+    
+    @Autowired
+    private ControlMovilMapper controlMovilMapper;
 
     public UsuarioMovilDTO obtenerUsuario(HttpServletRequest request, UsuarioMovilDTO body) {
         UsuarioMovilDTO usuario = new UsuarioMovilDTO();
@@ -79,17 +86,19 @@ public class ControlMovilSrv {
         ControlMovil nuevoToken = controlMovilRepo.findTopBySistemaOrderByIdDesc(sistemaReferencia);
 
         if(nuevoToken != null) { 
-            int validezToken = hoy.compareTo(nuevoToken.getExpiracion());
+            Boolean validezToken = estaEnUltimoDia(nuevoToken);
             log.info("El ultimo token del sistema solicitante: {}", nuevoToken);
-            if(validezToken <= 0 && nuevoToken.getValido()){
+            if(!validezToken && nuevoToken.getValido()){
                 log.info("Ya existe un token valido, se mantiene");
                 log.info("Inicia proceso de para notificar del token existente");
                 token = nuevoToken.getToken();
                 refreshToken = nuevoToken.getToken();
-                fechaExpiracion = nuevoToken.getExpiracion();
+                fechaExpiracion = new Date(System.currentTimeMillis() + VIGENCIA);
                 valido = nuevoToken.getValido();
                 log.info("Finaliza proceso de para notificar del token existente");
             } else {
+                nuevoToken.setValido(Boolean.FALSE);
+                controlMovilRepo.save(nuevoToken);
                 nuevoToken = new ControlMovil();
             }
         } else {
@@ -122,6 +131,12 @@ public class ControlMovilSrv {
         log.info("Finaliza proceso para construir el usurio");
 
         return usuario;
+    }
+    
+    public boolean estaEnUltimoDia(ControlMovil t) 
+    {
+        long inicioUltimoDia = t.getExpiracion().getTime() - DIA;
+        return System.currentTimeMillis() >= inicioUltimoDia;
     }
 
     public String deshabilitarToken(String authHeader){
@@ -173,4 +188,17 @@ public class ControlMovilSrv {
 
         return controlMovil;
     }
+    
+    public void validarContrasenia(String password) throws Exception {
+        if (password == null || password.trim().isEmpty()) {
+            throw new ValidationException("La contraseña no puede ser vacía, ni se un espacio en blanco.");
+        }
+
+        securityTool.checkPassword(password.trim());
+    }
+    
+    public ControlMovilDTO convertirControlMovil(ControlMovil controlMovil) {
+        return controlMovilMapper.toDto(controlMovil);
+    }
+    
 }

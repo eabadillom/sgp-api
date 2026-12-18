@@ -1,7 +1,9 @@
 package com.ferbo.sgp.api.model;
 
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.Objects;
+import javax.persistence.Basic;
 import javax.persistence.CascadeType;
 
 import javax.persistence.Column;
@@ -22,16 +24,26 @@ public class RegistroAsistencia {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id_registro")
 	private Integer id;
-	
-	@ManyToOne
+        
+        @ManyToOne
 	@JoinColumn(name = "id_empleado", referencedColumnName = "id_empleado")
 	private Empleado empleado;
 	
-	@Column(name = "fecha_entrada")
+        @Column(name = "fh_registro")
+        @Basic(optional = true)
+        private OffsetDateTime fecha;
+	
+        @Column(name = "fecha_entrada")
 	private OffsetDateTime fechaEntrada;
 	
 	@Column(name = "fecha_salida")
 	private OffsetDateTime fechaSalida;
+        
+        @Column(name = "hm_comida_ini")
+        private LocalTime comidaInicio;
+
+        @Column(name = "hm_comida_fin")
+        private LocalTime comidaFin;
 	
 	@ManyToOne
 	@JoinColumn(name = "id_estatus", referencedColumnName = "id_estatus")
@@ -56,6 +68,14 @@ public class RegistroAsistencia {
 		this.empleado = empleado;
 	}
 
+        public OffsetDateTime getFecha() {
+            return fecha;
+        }
+
+        public void setFecha(OffsetDateTime fecha) {
+            this.fecha = fecha;
+        }
+
 	public OffsetDateTime getFechaEntrada() {
 		return fechaEntrada;
 	}
@@ -71,6 +91,22 @@ public class RegistroAsistencia {
 	public void setFechaSalida(OffsetDateTime fechaSalida) {
 		this.fechaSalida = fechaSalida;
 	}
+
+        public LocalTime getComidaInicio() {
+            return comidaInicio;
+        }
+
+        public void setComidaInicio(LocalTime comidaInicio) {
+            this.comidaInicio = comidaInicio;
+        }
+
+        public LocalTime getComidaFin() {
+            return comidaFin;
+        }
+
+        public void setComidaFin(LocalTime comidaFin) {
+            this.comidaFin = comidaFin;
+        }
 
 	public EstadoRegistro getStatus() {
 		return status;

@@ -14,15 +14,10 @@ public interface RegistroAsistenciaRepo extends CrudRepository<RegistroAsistenci
 	@Query("SELECT r FROM RegistroAsistencia r WHERE r.empleado.numeroEmpleado = :numeroEmpleado AND r.fechaEntrada BETWEEN :fechaInicio AND :fechaFin")
 	public abstract Optional<RegistroAsistencia> buscarPorPeriodo(String numeroEmpleado, OffsetDateTime fechaInicio, OffsetDateTime fechaFin);
         
-        @Query("SELECT r FROM RegistroAsistencia r WHERE r.empleado.idEmpleado = :idEmp AND (r.fechaEntrada = :fechaInicio AND r.fechaSalida = :fechaFin) AND r.status.codigo = :codigo")
-        public abstract Optional<RegistroAsistencia> buscarPorPeriodoAusencia(Integer idEmp, OffsetDateTime fechaInicio, OffsetDateTime fechaFin, String codigo);
-	
-	@Query("SELECT r FROM RegistroAsistencia r WHERE r.status.codigo = :codigo AND r.fechaEntrada BETWEEN :fechaInicio AND :fechaFin")
-	public abstract List<RegistroAsistencia> buscarPorPeriodoYEstatus(String codigo, OffsetDateTime fechaInicio, OffsetDateTime fechaFin);
-	
-        @Query("SELECT r FROM RegistroAsistencia r WHERE r.empleado.idEmpleado = :idEmp AND r.status.codigo = :codigo AND ((r.fechaEntrada BETWEEN :fechaInicial AND :fechaFinal) OR (r.fechaEntrada = :fechaInicial) OR (r.fechaEntrada = :fechaFinal))")
-        public abstract List<RegistroAsistencia> buscarPorPeriodoSolicitud(Integer idEmp, String codigo, OffsetDateTime fechaInicial, OffsetDateTime fechaFinal);
+        @Query("SELECT r FROM RegistroAsistencia r LEFT JOIN r.status s WHERE r.fecha = :fecha AND (:idEmp IS NULL OR r.empleado.idEmpleado = :idEmp) AND (:codigo IS NULL OR s.codigo = :codigo)")
+        public abstract Optional<RegistroAsistencia> buscarPorFecha(OffsetDateTime fecha, Integer idEmp, String codigo);
         
-        @Query("SELECT r FROM RegistroAsistencia r WHERE r.empleado.idEmpleado = :idEmp AND (:fecha BETWEEN r.fechaEntrada AND r.fechaSalida) AND r.status.codigo = :codigo")
-        public abstract Optional<RegistroAsistencia> buscarPorFechaEstatus(Integer idEmp, OffsetDateTime fecha, String codigo);
+        @Query("SELECT r FROM RegistroAsistencia r LEFT JOIN r.status s WHERE (r.fecha BETWEEN :fechaInicio AND :fechaFin) AND (:idEmp IS NULL OR r.empleado.idEmpleado = :idEmp) AND (:codigo IS NULL OR s.codigo = :codigo)")
+        public abstract List<RegistroAsistencia> buscarPorPeriodo(OffsetDateTime fechaInicio, OffsetDateTime fechaFin, Integer idEmp, String codigo);
+        
 }
