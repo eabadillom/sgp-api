@@ -37,7 +37,7 @@ public class SolicitudController {
     @Autowired 
     private IncidenciaRepo incidenciaRepo;
 
-    @GetMapping(value = "/solicitudes/{id}/estatus", produces = "application/json")
+    @GetMapping(value = "/solicitudes/{id}", produces = "application/json")
     public ResponseEntity<?> obtenerSolicitudArticuloPorId(@PathVariable Integer id) {
 
         SolicitudArticuloDTO solicitudA = null;
@@ -71,7 +71,7 @@ public class SolicitudController {
         }
     }
 
-    @PatchMapping(value = "/solicitudes/{id}/estatus", produces = "aplicaction/json")
+    @PatchMapping(value = "/solicitudes/{id}", produces = "aplicaction/json")
     public ResponseEntity<?> actualizarEstatuaSolicitud(@PathVariable Integer id, @RequestBody IncidenciaDTO body){
 
         try{

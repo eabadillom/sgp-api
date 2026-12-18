@@ -16,35 +16,36 @@ API para el Sistema de Gestión de Personal
 * /gestion/empleado
 
 ### Movil
-* /movil/generar
-* /movil/verificar
-* /movil/deshabilitar
+* /movil/sesiones
+* /movil/sesiones/verificar
+* /movil/sesiones/logout
+* /movil/sesiones/cambiar-password
 
 #### Incapacidades
-* /movil/incapacidades/{fechaInicio}/{fechaFin}
-* /movil/incapacidad/{id}
-* /movil/incapacidad/{numEmpleado}/cancelar
-* /movil/incapacidad/empleados
-* /movil/incapacidad/tiposIncapacidades
-* /movil/incapacidad/controlIncapacidades
-* /movil/incapacidad/riesgosTrabajos
-* /movil/incapacidad/tiposRiesgos
-* /movil/incapacidad/guardar
+* /movil/incapacidades (Get)
+* /movil/incapacidades/{id}
+* /movil/incapacidades/{numEmpleado}
+* /movil/incapacidades/tipos-incapacidades
+* /movil/incapacidades/control-incapacidades
+* /movil/incapacidades/riesgos-trabajos
+* /movil/incapacidades/tipos-riesgos
+* /movil/incapacidades (Post)
 
 #### Incidencias
-* /movil/incidencias/{tipo}/{fechaIni}/{fechaFin}
-* /movil/incidencias/{id}/estatus
-* /movil/incidencia/{id}
+* /movil/incidencias
+* /movil/incidencias/{id} (Get)
+* /movil/incidencias/{id} (Patch)
 
 #### Notificación Movil
 * /movil/generar/notificacion
 
 #### Registro de asistencia
-* /movil/registros/{fechaIni}/{fechaFin}/{estatus}
-* /movil/registros/{id}/estatus
+* /movil/asistencias/{id} (Get)
+* /movil/asistencias/{id} (Patch)
+* /movil/asistencias/por-empresa-planta
 
 #### Solicitudes
-* /movil/solicitudes/{id}/estatus
+* /movil/solicitudes/{id}
 
 #### Empleados
 * /movil/empleado/{numero}
@@ -55,3 +56,17 @@ API para el Sistema de Gestión de Personal
 #### Dispositivos moviles
 * /movil/dispositivos/verificaciones
 * /movil/dispositivos/cambiarPassword
+
+#### Plantas
+* /movil/plantas
+
+#### Empresas
+* /movil/empresas
+
+#### Estatus Asistencia
+* /movil/asistencias/estatus
+
+#### Empleado Asistencias
+* /movil/asistencias/por-empresa-planta
+* /movil/asistencias/{id}/empleado
+
