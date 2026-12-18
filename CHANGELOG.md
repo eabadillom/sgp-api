@@ -5,11 +5,14 @@ Todos los cambios importantes en este proyecto serán documentados en este archi
 Este proyecto sigue versionado semántico (SemVer) y el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
 ---
-## [2.0.0] - 2026-12-16
+## [2.0.0] - 2026-12-18
 ### Change
 * Se renombro la nomenclatura de varios endpoints
 * Se separa logica de negocio de la consulta de empleados que estaba en incapacidades
 * Se simplifica la consulta de registro de asistencia 
+
+### Fixed
+* Se corrige en la consulta de asistencia de empleados
 
 ## [1.3.0] - 2026-11-25
 ### Added
