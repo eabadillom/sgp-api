@@ -40,7 +40,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .csrf().disable()
                 .authorizeRequests()
                 .antMatchers("/fp-client/**").authenticated()
-                .antMatchers("/movil/generar").authenticated()
+                .antMatchers("/movil/sesiones").authenticated()
                 .antMatchers("/movil/**").authenticated()
                 .anyRequest().authenticated()
                 .and()

@@ -62,7 +62,7 @@ public class NotificacionMovilSrv {
     }
 
     public void guardarToken(String authHeader, TokenNotificacionDTO nuevoToken){
-
+        log.info("Iniciando el guardado del token");
         String token = authHeader.replace("Bearer ", "");
         
 		ControlMovil controlMovil = controlMovilRepo.findByToken(token).orElseThrow(()-> new RuntimeException("No se tiene un sistema asginado"));
@@ -73,8 +73,10 @@ public class NotificacionMovilSrv {
 
         if(tokenNotificacion != null){
             if(nuevoToken.getToken().equals(tokenNotificacion.getToken())){
+                log.info("Token ya esta asignado al sistema");
                 throw new RuntimeException("Ya esta asignado al sistema solicitante del servicio");
             } else {
+                log.info("Invalidando token viejo");
                 tokenNotificacion.setEsValido(Boolean.FALSE);
                 tokenNotificacionRepo.save(tokenNotificacion);
             }
@@ -87,5 +89,6 @@ public class NotificacionMovilSrv {
         nuevTokenNotificacion.setToken(nuevoToken.getToken());
 
         tokenNotificacionRepo.save(nuevTokenNotificacion);
+        log.info("Terminando de guardar el token");
     }
 }
