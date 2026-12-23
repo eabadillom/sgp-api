@@ -22,18 +22,30 @@ public class SistemaDetailsSrv implements UserDetailsService {
 
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		UserDetails user = null;
-		Sistema sistema = null;
-		try {
-			sistema = sistemaRepo.findByNombre(username);
-			log.info("Usuario: {}", sistema);
-			user = User.withUsername(sistema.getNombre())
-			.password(sistema.getPassword())
-			.roles(sistema.getRol())
-			.build();
-		} catch(Exception ex) {
-			log.error("Problema para extraer el usuario: " + username, ex);
-		}
-		return user;
+            log.info("Buscando usuario sistema: {}", username);
+            UserDetails user = null;
+            Sistema sistema = null;
+            
+            try {    
+                sistema = sistemaRepo.findByNombre(username);
+
+                if (sistema == null) {
+                    log.warn("No se encontró el usuario sistema: {}", username);
+                    throw new UsernameNotFoundException("Usuario no encontrado: " + username);
+                }
+
+                log.info("Se encontro usuario sistema: {}", sistema.getNombre());
+
+                user = User.withUsername(sistema.getNombre())
+                    .password(sistema.getPassword())
+                    .roles(sistema.getRol())
+                    .build();
+            
+            } catch(UsernameNotFoundException ex) {
+                log.error("Problema para extraer el usuario: " + username, ex);
+                throw ex;
+            } 
+            
+            return user;
 	}
 }
