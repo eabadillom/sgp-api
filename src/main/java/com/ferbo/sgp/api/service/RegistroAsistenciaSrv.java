@@ -144,10 +144,7 @@ public class RegistroAsistenciaSrv {
 
             List<RegistroAsistenciaDTO> listAsistenciaDTO = new ArrayList();
             for(RegistroAsistencia registro : listAsistencia) {
-                RegistroAsistenciaDTO asistenciaDTO = new RegistroAsistenciaDTO();
-                asistenciaDTO.setId(registro.getId());
-                asistenciaDTO.setFechaEntrada(registro.getFechaEntrada());
-                asistenciaDTO.setCodigoRegistro(registro.getStatus().getCodigo());
+                RegistroAsistenciaDTO asistenciaDTO = convertirRegistroAsistencia(registro);
                 listAsistenciaDTO.add(asistenciaDTO);
             }
             empleadoDTO.setAsistencia(listAsistenciaDTO);

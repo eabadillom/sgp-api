@@ -5,7 +5,9 @@ import java.time.OffsetDateTime;
 public class RegistroAsistenciaDTO 
 {
     private Integer id;
-    private OffsetDateTime fechaEntrada;
+    private OffsetDateTime fecha;
+    private OffsetDateTime horaEntrada;
+    private OffsetDateTime horaSalida;
     private String codigoRegistro;
 
     public RegistroAsistenciaDTO() {
@@ -19,12 +21,28 @@ public class RegistroAsistenciaDTO
         this.id = id;
     }
 
-    public OffsetDateTime getFechaEntrada() {
-        return fechaEntrada;
+    public OffsetDateTime getFecha() {
+        return fecha;
     }
 
-    public void setFechaEntrada(OffsetDateTime fechaEntrada) {
-        this.fechaEntrada = fechaEntrada;
+    public void setFecha(OffsetDateTime fecha) {
+        this.fecha = fecha;
+    }
+
+    public OffsetDateTime getHoraEntrada() {
+        return horaEntrada;
+    }
+
+    public void setHoraEntrada(OffsetDateTime horaEntrada) {
+        this.horaEntrada = horaEntrada;
+    }
+
+    public OffsetDateTime getHoraSalida() {
+        return horaSalida;
+    }
+
+    public void setHoraSalida(OffsetDateTime horaSalida) {
+        this.horaSalida = horaSalida;
     }
 
     public String getCodigoRegistro() {
@@ -37,7 +55,7 @@ public class RegistroAsistenciaDTO
 
     @Override
     public String toString() {
-        return "RegistroAsistenciaDTO[" + "id: " + id + ", fechaEntrada: " + fechaEntrada + ", codigoRegistro: " + codigoRegistro + ']';
+        return "RegistroAsistenciaDTO[" + "id: " + id + ", fecha: " + fecha + ", horaEntrada: " + horaEntrada + ", horaSalida: " + horaSalida + ", codigoRegistro: " + codigoRegistro + ']';
     }
     
 }
