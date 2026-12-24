@@ -12,7 +12,9 @@ public interface RegistroAsistenciaMapper
     //@Mapping(source = "empleado.nombre", target = "empleadoAsisDTO.nombre")
     //@Mapping(source = "empleado.primeroAp", target = "empleadoAsisDTO.primerApEmpleado")
     //@Mapping(source = "empleado.segundoAp", target = "empleadoAsisDTO.segundoApEmpleado")
-    @Mapping(source = "fechaEntrada", target = "fechaEntrada")
+    @Mapping(source = "fecha", target = "fecha")
+    @Mapping(source = "fechaEntrada", target = "horaEntrada")
+    @Mapping(source = "fechaSalida", target = "horaSalida")
     @Mapping(source = "status.codigo", target = "codigoRegistro")
     RegistroAsistenciaDTO toDTO(RegistroAsistencia registroAsistencia);
     
@@ -20,7 +22,9 @@ public interface RegistroAsistenciaMapper
     //@Mapping(source = "empleadoAsisDTO.nombre", target = "empleado.nombre")
     //@Mapping(source = "empleadoAsisDTO.primerApEmpleado", target = "empleado.primeroAp")
     //@Mapping(source = "empleadoAsisDTO.segundoApEmpleado", target = "empleado.segundoAp")
-    @Mapping(source = "fechaEntrada", target = "fechaEntrada")
+    @Mapping(source = "fecha", target = "fecha")
+    @Mapping(source = "horaEntrada", target = "fechaEntrada")
+    @Mapping(source = "horaSalida", target = "fechaSalida")
     @Mapping(source = "codigoRegistro", target = "status.codigo")
     RegistroAsistencia toEntity(RegistroAsistenciaDTO dto);
     

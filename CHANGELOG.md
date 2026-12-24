@@ -5,6 +5,10 @@ Todos los cambios importantes en este proyecto serán documentados en este archi
 Este proyecto sigue versionado semántico (SemVer) y el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
 ---
+## [2.1.0] - 2026-12-24
+### Changed
+* Se agregan nuevos campos a la respuesta JSON del endpoint de asistencias del empleado para proporcionar información adicional.
+
 ## [2.0.2] - 2026-12-22
 ### Changed
 * Se mejora el manejo de excepciones en la búsqueda de usuarios durante la autenticación
